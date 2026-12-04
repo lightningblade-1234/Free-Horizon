@@ -54,18 +54,17 @@ jobs:
         id: merge
         run: python tools/sync_upstream.py
       # UPSTREAM_SYNC_TOKEN pushes trigger checks and path-filtered launcher builds.
-      # Reschedule after errors and conflicts too, so a resolved conflict or a
-      # transient fetch failure cannot silently stop the automatic merger.
-      # Cancelling/disabling the workflow stops the recurring poller.
+      # A failed sync ends this chain without occupying the runner or dispatching
+      # again. cron and a manual dispatch can retry independently.
       - name: Wait for the next 15-minute check
-        if: ${{ !cancelled() && (github.event_name != 'workflow_dispatch' || inputs.keep_running) }}
+        if: ${{ success() && (github.event_name != 'workflow_dispatch' || inputs.keep_running) }}
         env:
           NEXT_CHECK: ${{ steps.clock.outputs.next }}
         run: |
           remaining=$(( ${NEXT_CHECK:-$(date +%s)} - $(date +%s) ))
           if [ "$remaining" -gt 0 ]; then sleep "$remaining"; fi
       - name: Start the next automatic sync
-        if: ${{ !cancelled() && (github.event_name != 'workflow_dispatch' || inputs.keep_running) }}
+        if: ${{ success() && (github.event_name != 'workflow_dispatch' || inputs.keep_running) }}
         env:
           GH_TOKEN: ${{ github.token }}
         run: gh workflow run sync-upstream.yml --ref main -f keep_running=true
