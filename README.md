@@ -111,7 +111,7 @@ This identity supports **single-player, LAN and offline-mode servers**. Online-m
 
 The **Offline launcher release** workflow builds on relevant pushes to this fork's `main`. It can also be started from **Actions → Offline launcher release → Run workflow**.
 
-**Sync upstream** checks `horizon-rust/horizon`'s `main`, waits until 15 minutes after its run started, then starts its next run automatically. GitHub's cron schedule remains a recovery trigger because scheduled starts can be delayed or skipped. Changes to the sync workflow/tool also start the poller. It merges and pushes new commits only when Git reports no conflicts. Conflicts leave the fork unchanged, fail the run and list the files to resolve; the next check still runs. It never force-pushes. Runner queues can delay checks.
+**Sync upstream** checks `horizon-rust/horizon`'s `main`. After a successful check it waits until 15 minutes after the run started, then starts the next check automatically. A failed fetch, push or merge ends the chain immediately. Conflicts leave the fork unchanged and list the files to resolve. GitHub's cron schedule, a manual dispatch or changes to the workflow/tool can start another check. The workflow never force-pushes. Runner queues can delay checks.
 
 Translation tables merge by JSON key, so independent upstream translations and fork-only labels do not conflict merely because adjacent lines changed. Two edits to the same key still require manual resolution. For local merges, configure the same driver with `git config merge.horizon-lang.driver 'python tools/merge_lang.py %O %A %B'`.
 
@@ -123,7 +123,7 @@ The sync authenticates with the repository Actions secret **UPSTREAM_SYNC_TOKEN*
 
 After a successful sync, its authenticated push automatically starts **checks**, plus a launcher release build when launcher/dependency inputs changed. These checks catch compilation/behavior failures that a clean Git merge cannot detect. Pull the updated fork locally and rerun source setup to rebuild your own executable.
 
-This fork keeps **Sync upstream**, **checks** (Python tooling, formatting, lint and Rust tests) and **Offline launcher release** enabled. Inherited upstream service/release automations are disabled here because their private runners, signing keys and project services are not part of this fork. Parity harnesses remain available for local development; those disabled workflows do not constitute a vanilla parity run.
+This fork uses **Sync upstream**, **checks** (Python tooling, formatting, lint and Rust tests) and **Offline launcher release**. Inherited upstream service/release automations are disabled here because their private runners, signing keys and project services are not part of this fork. Parity harnesses remain available for local development; those disabled workflows do not constitute a vanilla parity run.
 
 ## Files and troubleshooting
 
